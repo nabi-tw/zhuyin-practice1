@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>1年級的注音</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#764ba2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="注音練習">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #764ba2;
+    --purple-light: #667eea;
+    --green: #4ade80;
+    --red: #f87171;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    background: linear-gradient(160deg, var(--purple-light) 0%, var(--purple) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(var(--safe-top) + 12px);
+    padding-bottom: calc(var(--safe-bottom) + 12px);
+    padding-left: 16px;
+    padding-right: 16px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .app-title {
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+
+  .header-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ── Category selector ── */
+  .cat-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 6px;
+    display: flex;
+    gap: 8px;
+  }
+
+  select {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.95);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .shuffle-btn {
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.6);
+    background: transparent;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .shuffle-btn.on {
+    background: white;
+    color: var(--purple);
+    border-color: white;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 4px;
+  }
+
+  .progress-bar {
+    background: rgba(255,255,255,0.25);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .score-badges { display: flex; gap: 8px; }
+
+  .badge {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .badge-ok  { background: var(--green);  color: #14532d; }
+  .badge-ng  { background: var(--red);    color: #7f1d1d; }
+
+  /* ── Card area ── */
+  .card-area {
+    flex: 1;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 0;
+  }
+
+  .card-num {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  /* ── Flashcard ── */
+  .card-container {
+    width: 100%;
+    perspective: 1200px;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .card {
+    width: 100%;
+    height: clamp(280px, 52vh, 400px);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+    will-change: transform;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  /* Swipe animation */
+  .card.swipe-right {
+    transform: translateX(120%) rotateZ(20deg) !important;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease !important;
+  }
+  .card.swipe-left {
+    transform: translateX(-120%) rotateZ(-20deg) !important;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease !important;
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+  }
+
+  .card-front {
+    background: white;
+  }
+
+  .card-back {
+    background: linear-gradient(145deg, #f8f7ff 0%, #ede9ff 100%);
+    transform: rotateY(180deg);
+    padding-top: 44px;
+    justify-content: flex-start;
+  }
+
+  .cat-tag {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    color: var(--purple);
+    background: #f3e8ff;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .kanji-front {
+    font-size: clamp(80px, 22vw, 140px);
+    font-weight: 900;
+    color: #1e1b4b;
+    line-height: 1;
+  }
+
+  .tap-hint {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 8px;
+  }
+
+  /* Swipe hint arrows */
+  .swipe-hint {
+    position: absolute;
+    bottom: 14px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .card-face.card-front .swipe-hint { display: none; }
+
+  .swipe-arrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .swipe-arrow.left  { background: rgba(248,113,113,0.15); color: #dc2626; }
+  .swipe-arrow.right { background: rgba(74,222,128,0.15);  color: #16a34a; }
+
+  /* Back face content */
+  .kanji-back {
+    font-size: clamp(36px, 10vw, 58px);
+    font-weight: 900;
+    color: #1e1b4b;
+    margin-bottom: 2px;
+    margin-top: 4px;
+  }
+
+  .zhuyin-main {
+    font-size: clamp(26px, 7vw, 42px);
+    color: #dc2626;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  .word-box {
+    background: white;
+    border-radius: 14px;
+    padding: 8px 16px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    width: 100%;
+  }
+
+  .word-hanzi   { font-size: 1.15rem; font-weight: 700; color: #374151; }
+  .word-zhuyin  { font-size: 0.85rem; color: #dc2626; margin-top: 2px; }
+  .word-meaning { font-size: 0.75rem; color: #9ca3af; margin-top: 2px; }
+
+  /* Back swipe hint shown */
+  .card-back .swipe-hint { opacity: 1; }
+
+  /* ── Tap to flip button ── */
+  .flip-btn {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 8px;
+    padding: 13px;
+    border-radius: 16px;
+    border: none;
+    background: rgba(255,255,255,0.95);
+    color: var(--purple);
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    touch-action: manipulation;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Answer buttons ── */
+  .answer-row {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 8px;
+    display: none;
+    gap: 12px;
+  }
+
+  .answer-row.visible { display: flex; }
+
+  .ans-btn {
+    flex: 1;
+    padding: 15px 10px;
+    border-radius: 16px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.12s;
+    letter-spacing: 0.5px;
+  }
+
+  .ans-btn:active { transform: scale(0.96); }
+
+  .btn-ok { background: var(--green); color: #14532d; box-shadow: 0 4px 15px rgba(74,222,128,0.4); }
+  .btn-ng { background: var(--red);   color: #7f1d1d; box-shadow: 0 4px 15px rgba(248,113,113,0.4); }
+
+  /* ── Done screen ── */
+  .done-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    backdrop-filter: blur(6px);
+  }
+
+  .done-overlay.visible { display: flex; }
+
+  .done-card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+  }
+
+  .done-emoji { font-size: 3.5rem; margin-bottom: 10px; }
+  .done-title { font-size: 1.4rem; font-weight: 900; color: #1e1b4b; margin-bottom: 20px; }
+
+  .done-stats {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .done-stat-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+  }
+
+  .done-stat-label {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 2px;
+  }
+
+  .stat-ok  .done-stat-num { color: #16a34a; }
+  .stat-ng  .done-stat-num { color: #dc2626; }
+  .stat-pct .done-stat-num { color: var(--purple); }
+
+  .done-btns { display: flex; flex-direction: column; gap: 10px; }
+
+  .done-btn {
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .done-btn-restart {
+    background: linear-gradient(135deg, var(--purple-light), var(--purple));
+    color: white;
+  }
+
+  .done-btn-review {
+    background: linear-gradient(135deg, #f87171, #dc2626);
+    color: white;
+    display: none;
+  }
+
+  .done-btn-review.visible { display: block; }
+
+  /* ── Install banner (Android Chrome) ── */
+  .install-bar {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 10px);
+    left: 16px; right: 16px;
+    background: white;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    z-index: 200;
+    gap: 12px;
+  }
+
+  .install-bar.visible { display: flex; }
+
+  .install-text { font-size: 0.85rem; font-weight: 700; color: #374151; flex: 1; }
+
+  .install-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--purple);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .install-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: 2px 6px;
+    touch-action: manipulation;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="app-title">🈳 注音練習</div>
+  <button class="header-btn" id="reviewHeaderBtn" onclick="reviewWrong()" style="display:none">❌ 復習 (<span id="wrongCount2">0</span>)</button>
+</div>
+
+<!-- Category + Shuffle -->
+<div class="cat-wrap">
+  <select id="catSelect" onchange="changeCategory()">
+    <option value="all">すべて（269文字）</option>
+    <option value="0">数字・方向・基本概念</option>
+    <option value="1">自然・天体・時間</option>
+    <option value="2">身体・人・家族</option>
+    <option value="3">動物・植物・色</option>
+    <option value="4">動作・日常生活</option>
+    <option value="5">学校・学習・物</option>
+    <option value="6">状態・形容詞</option>
+    <option value="7">場所・家・建物</option>
+    <option value="8">食べ物・感覚</option>
+    <option value="9">代名詞・助詞・抽象語</option>
+    <option value="10">季節・天候・自然</option>
+    <option value="11">動作・社会・生活</option>
+    <option value="12">感情・思考・抽象概念</option>
+  </select>
+  <button class="shuffle-btn" id="shuffleBtn" onclick="toggleShuffle()">🔀 シャッフル</button>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-row">
+    <span id="progressText">0 / 0</span>
+    <div class="score-badges">
+      <span class="badge badge-ok" id="badgeOk">✓ 0</span>
+      <span class="badge badge-ng" id="badgeNg">✗ 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- Card Area -->
+<div class="card-area">
+  <div class="card-num" id="cardNum"></div>
+
+  <div class="card-container" id="cardContainer">
+    <div class="card" id="card">
+      <!-- Front -->
+      <div class="card-face card-front" onclick="flipCard()">
+        <div class="cat-tag" id="frontCat"></div>
+        <div class="kanji-front" id="frontKanji"></div>
+        <div class="tap-hint">タップして答えを見る</div>
+      </div>
+      <!-- Back -->
+      <div class="card-face card-back">
+        <div class="cat-tag" id="backCat"></div>
+        <div class="kanji-back" id="backKanji"></div>
+        <div class="zhuyin-main" id="backZhuyin"></div>
+        <div class="word-box">
+          <div class="word-hanzi"  id="wordHanzi"></div>
+          <div class="word-zhuyin" id="wordZhuyin"></div>
+          <div class="word-meaning" id="wordMeaning"></div>
+        </div>
+        <div class="swipe-hint">
+          <div class="swipe-arrow left">← もう一度</div>
+          <div class="swipe-arrow right">わかった →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flip button -->
+  <button class="flip-btn" id="flipBtn" onclick="flipCard()">答えを見る 👆</button>
+
+  <!-- Answer buttons -->
+  <div class="answer-row" id="answerRow">
+    <button class="ans-btn btn-ng" onclick="answer(false)">✗ もう一度</button>
+    <button class="ans-btn btn-ok" onclick="answer(true)">✓ わかった！</button>
+  </div>
+</div>
+
+<!-- Done overlay -->
+<div class="done-overlay" id="doneOverlay">
+  <div class="done-card">
+    <div class="done-emoji" id="doneEmoji">🎉</div>
+    <div class="done-title" id="doneTitle">完了！</div>
+    <div class="done-stats">
+      <div class="done-stat stat-ok">
+        <div class="done-stat-num" id="doneOk">0</div>
+        <div class="done-stat-label">正解</div>
+      </div>
+      <div class="done-stat stat-ng">
+        <div class="done-stat-num" id="doneNg">0</div>
+        <div class="done-stat-label">間違い</div>
+      </div>
+      <div class="done-stat stat-pct">
+        <div class="done-stat-num" id="donePct">0%</div>
+        <div class="done-stat-label">正答率</div>
+      </div>
+    </div>
+    <div class="done-btns">
+      <button class="done-btn done-btn-review" id="doneReviewBtn" onclick="reviewWrong()">❌ 間違えた字を復習</button>
+      <button class="done-btn done-btn-restart" onclick="restart()">🔄 もう一度</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install banner -->
+<div class="install-bar" id="installBar">
+  <div class="install-text">ホーム画面に追加できます</div>
+  <button class="install-btn" id="installBtn">追加</button>
+  <button class="install-close" onclick="document.getElementById('installBar').classList.remove('visible')">✕</button>
+</div>
+
+<script>
+// ─── Data ───────────────────────────────────────────────────
+const ALL_DATA = [
+  {cat:"数字・方向",kanji:"一",zhuyin:"ㄧ",word:"第一",wz:"ㄉㄧˋ ㄧ",meaning:"第一"},
+  {cat:"数字・方向",kanji:"二",zhuyin:"ㄦˋ",word:"二月",wz:"ㄦˋ ㄩㄝˋ",meaning:"二月"},
+  {cat:"数字・方向",kanji:"三",zhuyin:"ㄙㄢ",word:"三年",wz:"ㄙㄢ ㄋㄧㄢˊ",meaning:"三年"},
+  {cat:"数字・方向",kanji:"四",zhuyin:"ㄙˋ",word:"四季",wz:"ㄙˋ ㄐㄧˋ",meaning:"四季"},
+  {cat:"数字・方向",kanji:"五",zhuyin:"ㄨˇ",word:"五官",wz:"ㄨˇ ㄍㄨㄢ",meaning:"五官"},
+  {cat:"数字・方向",kanji:"六",zhuyin:"ㄌㄧㄡˋ",word:"六天",wz:"ㄌㄧㄡˋ ㄊㄧㄢ",meaning:"六日間"},
+  {cat:"数字・方向",kanji:"七",zhuyin:"ㄑㄧ",word:"七夕",wz:"ㄑㄧ ㄒㄧˋ",meaning:"七夕"},
+  {cat:"数字・方向",kanji:"八",zhuyin:"ㄅㄚ",word:"八月",wz:"ㄅㄚ ㄩㄝˋ",meaning:"八月"},
+  {cat:"数字・方向",kanji:"九",zhuyin:"ㄐㄧㄡˇ",word:"九點",wz:"ㄐㄧㄡˇ ㄉㄧㄢˇ",meaning:"九時"},
+  {cat:"数字・方向",kanji:"十",zhuyin:"ㄕˊ",word:"十分",wz:"ㄕˊ ㄈㄣ",meaning:"十分"},
+  {cat:"数字・方向",kanji:"上",zhuyin:"ㄕㄤˋ",word:"上面",wz:"ㄕㄤˋ ㄇㄧㄢˋ",meaning:"上の方"},
+  {cat:"数字・方向",kanji:"下",zhuyin:"ㄒㄧㄚˋ",word:"下面",wz:"ㄒㄧㄚˋ ㄇㄧㄢˋ",meaning:"下の方"},
+  {cat:"数字・方向",kanji:"左",zhuyin:"ㄗㄨㄛˇ",word:"左手",wz:"ㄗㄨㄛˇ ㄕㄡˇ",meaning:"左手"},
+  {cat:"数字・方向",kanji:"右",zhuyin:"ㄧㄡˋ",word:"右手",wz:"ㄧㄡˋ ㄕㄡˇ",meaning:"右手"},
+  {cat:"数字・方向",kanji:"大",zhuyin:"ㄉㄚˋ",word:"大家",wz:"ㄉㄚˋ ㄐㄧㄚ",meaning:"みんな"},
+  {cat:"数字・方向",kanji:"小",zhuyin:"ㄒㄧㄠˇ",word:"小時",wz:"ㄒㄧㄠˇ ㄕˊ",meaning:"時間"},
+  {cat:"数字・方向",kanji:"多",zhuyin:"ㄉㄨㄛ",word:"多少",wz:"ㄉㄨㄛ ㄕㄠˇ",meaning:"いくら"},
+  {cat:"数字・方向",kanji:"少",zhuyin:"ㄕㄠˇ",word:"減少",wz:"ㄐㄧㄢˇ ㄕㄠˇ",meaning:"減少"},
+  // 自然
+  {cat:"自然・時間",kanji:"天",zhuyin:"ㄊㄧㄢ",word:"天空",wz:"ㄊㄧㄢ ㄎㄨㄥ",meaning:"空"},
+  {cat:"自然・時間",kanji:"地",zhuyin:"ㄉㄧˋ",word:"土地",wz:"ㄊㄨˇ ㄉㄧˋ",meaning:"土地"},
+  {cat:"自然・時間",kanji:"日",zhuyin:"ㄖˋ",word:"日常",wz:"ㄖˋ ㄔㄤˊ",meaning:"日常"},
+  {cat:"自然・時間",kanji:"月",zhuyin:"ㄩㄝˋ",word:"月亮",wz:"ㄩㄝˋ ㄌㄧㄤˋ",meaning:"月"},
+  {cat:"自然・時間",kanji:"星",zhuyin:"ㄒㄧㄥ",word:"星星",wz:"ㄒㄧㄥ ㄒㄧㄥ",meaning:"星"},
+  {cat:"自然・時間",kanji:"山",zhuyin:"ㄕㄢ",word:"山腳",wz:"ㄕㄢ ㄐㄧㄠˇ",meaning:"山のふもと"},
+  {cat:"自然・時間",kanji:"水",zhuyin:"ㄕㄨㄟˇ",word:"水果",wz:"ㄕㄨㄟˇ ㄍㄨㄛˇ",meaning:"果物"},
+  {cat:"自然・時間",kanji:"火",zhuyin:"ㄏㄨㄛˇ",word:"火災",wz:"ㄏㄨㄛˇ ㄗㄞ",meaning:"火災"},
+  {cat:"自然・時間",kanji:"木",zhuyin:"ㄇㄨˋ",word:"木頭",wz:"ㄇㄨˋ ㄊㄡ˙",meaning:"木材"},
+  {cat:"自然・時間",kanji:"石",zhuyin:"ㄕˊ",word:"石頭",wz:"ㄕˊ ㄊㄡ˙",meaning:"石"},
+  {cat:"自然・時間",kanji:"田",zhuyin:"ㄊㄧㄢˊ",word:"稻田",wz:"ㄉㄠˋ ㄊㄧㄢˊ",meaning:"田んぼ"},
+  {cat:"自然・時間",kanji:"土",zhuyin:"ㄊㄨˇ",word:"泥土",wz:"ㄋㄧˊ ㄊㄨˇ",meaning:"泥土"},
+  {cat:"自然・時間",kanji:"風",zhuyin:"ㄈㄥ",word:"風景",wz:"ㄈㄥ ㄐㄧㄥˇ",meaning:"風景"},
+  {cat:"自然・時間",kanji:"雨",zhuyin:"ㄩˇ",word:"雨衣",wz:"ㄩˇ ㄧ",meaning:"レインコート"},
+  {cat:"自然・時間",kanji:"雲",zhuyin:"ㄩㄣˊ",word:"白雲",wz:"ㄅㄞˊ ㄩㄣˊ",meaning:"白い雲"},
+  {cat:"自然・時間",kanji:"電",zhuyin:"ㄉㄧㄢˋ",word:"電話",wz:"ㄉㄧㄢˋ ㄏㄨㄚˋ",meaning:"電話"},
+  {cat:"自然・時間",kanji:"早",zhuyin:"ㄗㄠˇ",word:"早起",wz:"ㄗㄠˇ ㄑㄧˇ",meaning:"早起き"},
+  {cat:"自然・時間",kanji:"午",zhuyin:"ㄨˇ",word:"中午",wz:"ㄓㄨㄥ ㄨˇ",meaning:"正午"},
+  {cat:"自然・時間",kanji:"晚",zhuyin:"ㄨㄢˇ",word:"晚上",wz:"ㄨㄢˇ ㄕㄤˋ",meaning:"夜"},
+  // 身体・家族
+  {cat:"身体・家族",kanji:"人",zhuyin:"ㄖㄣˊ",word:"人口",wz:"ㄖㄣˊ ㄎㄡˇ",meaning:"人口"},
+  {cat:"身体・家族",kanji:"口",zhuyin:"ㄎㄡˇ",word:"口味",wz:"ㄎㄡˇ ㄨㄟˋ",meaning:"好み"},
+  {cat:"身体・家族",kanji:"手",zhuyin:"ㄕㄡˇ",word:"手機",wz:"ㄕㄡˇ ㄐㄧ",meaning:"携帯電話"},
+  {cat:"身体・家族",kanji:"足",zhuyin:"ㄗㄨˊ",word:"十足",wz:"ㄕˊ ㄗㄨˊ",meaning:"十分な"},
+  {cat:"身体・家族",kanji:"耳",zhuyin:"ㄦˇ",word:"耳機",wz:"ㄦˇ ㄐㄧ",meaning:"イヤホン"},
+  {cat:"身体・家族",kanji:"目",zhuyin:"ㄇㄨˋ",word:"目光",wz:"ㄇㄨˋ ㄍㄨㄤ",meaning:"眼差し"},
+  {cat:"身体・家族",kanji:"頭",zhuyin:"ㄊㄡˊ",word:"頭髮",wz:"ㄊㄡˊ ㄈㄚˇ",meaning:"髪の毛"},
+  {cat:"身体・家族",kanji:"心",zhuyin:"ㄒㄧㄣ",word:"小心",wz:"ㄒㄧㄠˇ ㄒㄧㄣ",meaning:"気をつける"},
+  {cat:"身体・家族",kanji:"牙",zhuyin:"ㄧㄚˊ",word:"刷牙",wz:"ㄕㄨㄚ ㄧㄚˊ",meaning:"歯を磨く"},
+  {cat:"身体・家族",kanji:"舌",zhuyin:"ㄕㄜˊ",word:"舌頭",wz:"ㄕㄜˊ ㄊㄡ˙",meaning:"舌"},
+  {cat:"身体・家族",kanji:"父",zhuyin:"ㄈㄨˋ",word:"父母",wz:"ㄈㄨˋ ㄇㄨˇ",meaning:"父母"},
+  {cat:"身体・家族",kanji:"母",zhuyin:"ㄇㄨˇ",word:"母親",wz:"ㄇㄨˇ ㄑㄧㄣ",meaning:"母親"},
+  {cat:"身体・家族",kanji:"爸",zhuyin:"ㄅㄚˋ",word:"爸爸",wz:"ㄅㄚˋ ㄅㄚ˙",meaning:"お父さん"},
+  {cat:"身体・家族",kanji:"媽",zhuyin:"ㄇㄚ",word:"媽媽",wz:"ㄇㄚ ㄇㄚ˙",meaning:"お母さん"},
+  {cat:"身体・家族",kanji:"哥",zhuyin:"ㄍㄜ",word:"哥哥",wz:"ㄍㄜ ㄍㄜ˙",meaning:"お兄さん"},
+  {cat:"身体・家族",kanji:"姐",zhuyin:"ㄐㄧㄝˇ",word:"姐姐",wz:"ㄐㄧㄝˇ ㄐㄧㄝ˙",meaning:"お姉さん"},
+  {cat:"身体・家族",kanji:"弟",zhuyin:"ㄉㄧˋ",word:"弟弟",wz:"ㄉㄧˋ ㄉㄧ˙",meaning:"弟"},
+  {cat:"身体・家族",kanji:"妹",zhuyin:"ㄇㄟˋ",word:"妹妹",wz:"ㄇㄟˋ ㄇㄟˋ",meaning:"妹"},
+  {cat:"身体・家族",kanji:"子",zhuyin:"ㄗˇ",word:"兒子",wz:"ㄦˊ ㄗ˙",meaning:"息子"},
+  {cat:"身体・家族",kanji:"女",zhuyin:"ㄋㄩˇ",word:"女兒",wz:"ㄋㄩˇ ㄦˊ",meaning:"娘"},
+  {cat:"身体・家族",kanji:"我",zhuyin:"ㄨㄛˇ",word:"我們",wz:"ㄨㄛˇ ㄇㄣ˙",meaning:"私たち"},
+  {cat:"身体・家族",kanji:"你",zhuyin:"ㄋㄧˇ",word:"你好",wz:"ㄋㄧˇ ㄏㄠˇ",meaning:"こんにちは"},
+  {cat:"身体・家族",kanji:"他",zhuyin:"ㄊㄚ",word:"他人",wz:"ㄊㄚ ㄖㄣˊ",meaning:"他人"},
+  // 動物・色
+  {cat:"動物・色",kanji:"馬",zhuyin:"ㄇㄚˇ",word:"馬路",wz:"ㄇㄚˇ ㄌㄨˋ",meaning:"道路"},
+  {cat:"動物・色",kanji:"牛",zhuyin:"ㄋㄧㄡˊ",word:"牛肉",wz:"ㄋㄧㄡˊ ㄖㄡˋ",meaning:"牛肉"},
+  {cat:"動物・色",kanji:"羊",zhuyin:"ㄧㄤˊ",word:"羊毛",wz:"ㄧㄤˊ ㄇㄠˊ",meaning:"羊毛"},
+  {cat:"動物・色",kanji:"犬",zhuyin:"ㄑㄩㄢˇ",word:"軍犬",wz:"ㄐㄩㄣ ㄑㄩㄢˇ",meaning:"軍用犬"},
+  {cat:"動物・色",kanji:"鳥",zhuyin:"ㄋㄧㄠˇ",word:"小鳥",wz:"ㄒㄧㄠˇ ㄋㄧㄠˇ",meaning:"小鳥"},
+  {cat:"動物・色",kanji:"魚",zhuyin:"ㄩˊ",word:"魚缸",wz:"ㄩˊ ㄍㄤ",meaning:"水槽"},
+  {cat:"動物・色",kanji:"蟲",zhuyin:"ㄔㄨㄥˊ",word:"昆蟲",wz:"ㄎㄨㄣ ㄔㄨㄥˊ",meaning:"昆虫"},
+  {cat:"動物・色",kanji:"草",zhuyin:"ㄘㄠˇ",word:"草地",wz:"ㄘㄠˇ ㄉㄧˋ",meaning:"草地"},
+  {cat:"動物・色",kanji:"花",zhuyin:"ㄏㄨㄚ",word:"花瓶",wz:"ㄏㄨㄚ ㄆㄧㄥˊ",meaning:"花瓶"},
+  {cat:"動物・色",kanji:"紅",zhuyin:"ㄏㄨㄥˊ",word:"紅色",wz:"ㄏㄨㄥˊ ㄙㄜˋ",meaning:"赤色"},
+  {cat:"動物・色",kanji:"白",zhuyin:"ㄅㄞˊ",word:"白天",wz:"ㄅㄞˊ ㄊㄧㄢ",meaning:"昼間"},
+  {cat:"動物・色",kanji:"青",zhuyin:"ㄑㄧㄥ",word:"青年",wz:"ㄑㄧㄥ ㄋㄧㄢˊ",meaning:"青年"},
+  {cat:"動物・色",kanji:"黑",zhuyin:"ㄏㄟ",word:"黑色",wz:"ㄏㄟ ㄙㄜˋ",meaning:"黒色"},
+  {cat:"動物・色",kanji:"黃",zhuyin:"ㄏㄨㄤˊ",word:"黃色",wz:"ㄏㄨㄤˊ ㄙㄜˋ",meaning:"黄色"},
+  // 動作
+  {cat:"動作・生活",kanji:"見",zhuyin:"ㄐㄧㄢˋ",word:"見面",wz:"ㄐㄧㄢˋ ㄇㄧㄢˋ",meaning:"会う"},
+  {cat:"動作・生活",kanji:"看",zhuyin:"ㄎㄢˋ",word:"好看",wz:"ㄏㄠˇ ㄎㄢˋ",meaning:"きれいな"},
+  {cat:"動作・生活",kanji:"聽",zhuyin:"ㄊㄧㄥ",word:"聽話",wz:"ㄊㄧㄥ ㄏㄨㄚˋ",meaning:"言うことを聞く"},
+  {cat:"動作・生活",kanji:"說",zhuyin:"ㄕㄨㄛ",word:"說話",wz:"ㄕㄨㄛ ㄏㄨㄚˋ",meaning:"話す"},
+  {cat:"動作・生活",kanji:"讀",zhuyin:"ㄉㄨˊ",word:"讀書",wz:"ㄉㄨˊ ㄕㄨ",meaning:"本を読む"},
+  {cat:"動作・生活",kanji:"寫",zhuyin:"ㄒㄧㄝˇ",word:"寫字",wz:"ㄒㄧㄝˇ ㄗˋ",meaning:"字を書く"},
+  {cat:"動作・生活",kanji:"走",zhuyin:"ㄗㄡˇ",word:"走路",wz:"ㄗㄡˇ ㄌㄨˋ",meaning:"歩く"},
+  {cat:"動作・生活",kanji:"跑",zhuyin:"ㄆㄠˇ",word:"跑步",wz:"ㄆㄠˇ ㄅㄨˋ",meaning:"走る"},
+  {cat:"動作・生活",kanji:"坐",zhuyin:"ㄗㄨㄛˋ",word:"坐下",wz:"ㄗㄨㄛˋ ㄒㄧㄚˋ",meaning:"座る"},
+  {cat:"動作・生活",kanji:"立",zhuyin:"ㄌㄧˋ",word:"起立",wz:"ㄑㄧˇ ㄌㄧˋ",meaning:"起立"},
+  {cat:"動作・生活",kanji:"開",zhuyin:"ㄎㄞ",word:"開門",wz:"ㄎㄞ ㄇㄣˊ",meaning:"開ける"},
+  {cat:"動作・生活",kanji:"關",zhuyin:"ㄍㄨㄢ",word:"開關",wz:"ㄎㄞ ㄍㄨㄢ",meaning:"スイッチ"},
+  {cat:"動作・生活",kanji:"出",zhuyin:"ㄔㄨ",word:"出去",wz:"ㄔㄨ ㄑㄩˋ",meaning:"出かける"},
+  {cat:"動作・生活",kanji:"入",zhuyin:"ㄖㄨˋ",word:"入口",wz:"ㄖㄨˋ ㄎㄡˇ",meaning:"入り口"},
+  {cat:"動作・生活",kanji:"來",zhuyin:"ㄌㄞˊ",word:"過來",wz:"ㄍㄨㄛˋ ㄌㄞˊ",meaning:"こちらへ来る"},
+  {cat:"動作・生活",kanji:"去",zhuyin:"ㄑㄩˋ",word:"過去",wz:"ㄍㄨㄛˋ ㄑㄩˋ",meaning:"行く"},
+  {cat:"動作・生活",kanji:"回",zhuyin:"ㄏㄨㄟˊ",word:"回家",wz:"ㄏㄨㄟˊ ㄐㄧㄚ",meaning:"帰る"},
+  {cat:"動作・生活",kanji:"有",zhuyin:"ㄧㄡˇ",word:"有名",wz:"ㄧㄡˇ ㄇㄧㄥˊ",meaning:"有名な"},
+  {cat:"動作・生活",kanji:"無",zhuyin:"ㄨˊ",word:"無人",wz:"ㄨˊ ㄖㄣˊ",meaning:"無人の"},
+  {cat:"動作・生活",kanji:"是",zhuyin:"ㄕˋ",word:"是非",wz:"ㄕˋ ㄈㄟ",meaning:"是非"},
+  {cat:"動作・生活",kanji:"要",zhuyin:"ㄧㄠˋ",word:"主要",wz:"ㄓㄨˇ ㄧㄠˋ",meaning:"主要な"},
+  {cat:"動作・生活",kanji:"玩",zhuyin:"ㄨㄢˊ",word:"玩具",wz:"ㄨㄢˊ ㄐㄩˋ",meaning:"おもちゃ"},
+  {cat:"動作・生活",kanji:"笑",zhuyin:"ㄒㄧㄠˋ",word:"開玩笑",wz:"ㄎㄞ ㄨㄢˊ ㄒㄧㄠˋ",meaning:"冗談"},
+  {cat:"動作・生活",kanji:"哭",zhuyin:"ㄎㄨ",word:"大哭",wz:"ㄉㄚˋ ㄎㄨ",meaning:"大泣き"},
+  // 学校・物
+  {cat:"学校・物",kanji:"學",zhuyin:"ㄒㄩㄝˊ",word:"學生",wz:"ㄒㄩㄝˊ ㄕㄥ",meaning:"学生"},
+  {cat:"学校・物",kanji:"校",zhuyin:"ㄒㄧㄠˋ",word:"校長",wz:"ㄒㄧㄠˋ ㄓㄤˇ",meaning:"校長"},
+  {cat:"学校・物",kanji:"書",zhuyin:"ㄕㄨ",word:"書包",wz:"ㄕㄨ ㄅㄠ",meaning:"カバン"},
+  {cat:"学校・物",kanji:"筆",zhuyin:"ㄅㄧˇ",word:"毛筆",wz:"ㄇㄠˊ ㄅㄧˇ",meaning:"毛筆"},
+  {cat:"学校・物",kanji:"紙",zhuyin:"ㄓˇ",word:"白紙",wz:"ㄅㄞˊ ㄓˇ",meaning:"白紙"},
+  {cat:"学校・物",kanji:"文",zhuyin:"ㄨㄣˊ",word:"中文",wz:"ㄓㄨㄥ ㄨㄣˊ",meaning:"中国語"},
+  {cat:"学校・物",kanji:"字",zhuyin:"ㄗˋ",word:"生字",wz:"ㄕㄥ ㄗˋ",meaning:"新出漢字"},
+  {cat:"学校・物",kanji:"課",zhuyin:"ㄎㄜˋ",word:"課本",wz:"ㄎㄜˋ ㄅㄣˇ",meaning:"教科書"},
+  {cat:"学校・物",kanji:"畫",zhuyin:"ㄏㄨㄚˋ",word:"畫畫",wz:"ㄏㄨㄚˋ ㄏㄨㄚˋ",meaning:"絵を描く"},
+  {cat:"学校・物",kanji:"門",zhuyin:"ㄇㄣˊ",word:"大門",wz:"ㄉㄚˋ ㄇㄣˊ",meaning:"正門"},
+  {cat:"学校・物",kanji:"窗",zhuyin:"ㄔㄨㄤ",word:"窗戶",wz:"ㄔㄨㄤ ㄏㄨ˙",meaning:"窓"},
+  {cat:"学校・物",kanji:"桌",zhuyin:"ㄓㄨㄛ",word:"桌子",wz:"ㄓㄨㄛ ㄗ˙",meaning:"机"},
+  {cat:"学校・物",kanji:"椅",zhuyin:"ㄧˇ",word:"椅子",wz:"ㄧˇ ㄗ˙",meaning:"椅子"},
+  {cat:"学校・物",kanji:"燈",zhuyin:"ㄉㄥ",word:"電燈",wz:"ㄉㄧㄢˋ ㄉㄥ",meaning:"電灯"},
+  {cat:"学校・物",kanji:"車",zhuyin:"ㄔㄜ",word:"車站",wz:"ㄔㄜ ㄓㄢˋ",meaning:"駅"},
+  {cat:"学校・物",kanji:"衣",zhuyin:"ㄧ",word:"衣服",wz:"ㄧ ㄈㄨˊ",meaning:"服"},
+  {cat:"学校・物",kanji:"帽",zhuyin:"ㄇㄠˋ",word:"帽子",wz:"ㄇㄠˋ ㄗ˙",meaning:"帽子"},
+  {cat:"学校・物",kanji:"襪",zhuyin:"ㄨㄚˋ",word:"襪子",wz:"ㄨㄚˋ ㄗ˙",meaning:"靴下"},
+  {cat:"学校・物",kanji:"巾",zhuyin:"ㄐㄧㄣ",word:"毛巾",wz:"ㄇㄠˊ ㄐㄧㄣ",meaning:"タオル"},
+  // 形容詞
+  {cat:"形容詞",kanji:"好",zhuyin:"ㄏㄠˇ",word:"好心",wz:"ㄏㄠˇ ㄒㄧㄣ",meaning:"親切な心"},
+  {cat:"形容詞",kanji:"壞",zhuyin:"ㄏㄨㄞˋ",word:"壞人",wz:"ㄏㄨㄞˋ ㄖㄣˊ",meaning:"悪人"},
+  {cat:"形容詞",kanji:"長",zhuyin:"ㄔㄤˊ",word:"長度",wz:"ㄔㄤˊ ㄉㄨˋ",meaning:"長さ"},
+  {cat:"形容詞",kanji:"短",zhuyin:"ㄉㄨㄢˇ",word:"短褲",wz:"ㄉㄨㄢˇ ㄎㄨˋ",meaning:"半ズボン"},
+  {cat:"形容詞",kanji:"高",zhuyin:"ㄍㄠ",word:"高山",wz:"ㄍㄠ ㄕㄢ",meaning:"高い山"},
+  {cat:"形容詞",kanji:"低",zhuyin:"ㄉㄧ",word:"低頭",wz:"ㄉㄧ ㄊㄡˊ",meaning:"頭を下げる"},
+  {cat:"形容詞",kanji:"新",zhuyin:"ㄒㄧㄣ",word:"新年",wz:"ㄒㄧㄣ ㄋㄧㄢˊ",meaning:"新年"},
+  {cat:"形容詞",kanji:"舊",zhuyin:"ㄐㄧㄡˋ",word:"舊書",wz:"ㄐㄧㄡˋ ㄕㄨ",meaning:"古本"},
+  {cat:"形容詞",kanji:"冷",zhuyin:"ㄌㄥˇ",word:"冷水",wz:"ㄌㄥˇ ㄕㄨㄟˇ",meaning:"冷たい水"},
+  {cat:"形容詞",kanji:"熱",zhuyin:"ㄖㄜˋ",word:"熱鬧",wz:"ㄖㄜˋ ㄋㄠˋ",meaning:"にぎやかな"},
+  {cat:"形容詞",kanji:"香",zhuyin:"ㄒㄧㄤ",word:"香水",wz:"ㄒㄧㄤ ㄕㄨㄟˇ",meaning:"香水"},
+  {cat:"形容詞",kanji:"臭",zhuyin:"ㄔㄡˋ",word:"臭豆腐",wz:"ㄔㄡˋ ㄉㄡˋ ㄈㄨˇ",meaning:"臭豆腐"},
+  {cat:"形容詞",kanji:"快",zhuyin:"ㄎㄨㄞˋ",word:"快樂",wz:"ㄎㄨㄞˋ ㄌㄜˋ",meaning:"楽しい"},
+  {cat:"形容詞",kanji:"慢",zhuyin:"ㄇㄢˋ",word:"慢跑",wz:"ㄇㄢˋ ㄆㄠˇ",meaning:"ジョギング"},
+  {cat:"形容詞",kanji:"美",zhuyin:"ㄇㄟˇ",word:"美麗",wz:"ㄇㄟˇ ㄌㄧˋ",meaning:"美しい"},
+  {cat:"形容詞",kanji:"明",zhuyin:"ㄇㄧㄥˊ",word:"明天",wz:"ㄇㄧㄥˊ ㄊㄧㄢ",meaning:"明日"},
+  {cat:"形容詞",kanji:"正",zhuyin:"ㄓㄥˋ",word:"正式",wz:"ㄓㄥˋ ㄕˋ",meaning:"正式な"},
+  {cat:"形容詞",kanji:"反",zhuyin:"ㄈㄢˇ",word:"反對",wz:"ㄈㄢˇ ㄉㄨㄟˋ",meaning:"反対"},
+  // 場所
+  {cat:"場所・建物",kanji:"家",zhuyin:"ㄐㄧㄚ",word:"家人",wz:"ㄐㄧㄚ ㄖㄣˊ",meaning:"家族"},
+  {cat:"場所・建物",kanji:"里",zhuyin:"ㄌㄧˇ",word:"家裡",wz:"ㄐㄧㄚ ㄌㄧˇ",meaning:"家の中"},
+  {cat:"場所・建物",kanji:"外",zhuyin:"ㄨㄞˋ",word:"外面",wz:"ㄨㄞˋ ㄇㄧㄢˋ",meaning:"外"},
+  {cat:"場所・建物",kanji:"前",zhuyin:"ㄑㄧㄢˊ",word:"前面",wz:"ㄑㄧㄢˊ ㄇㄧㄢˋ",meaning:"前"},
+  {cat:"場所・建物",kanji:"後",zhuyin:"ㄏㄡˋ",word:"後面",wz:"ㄏㄡˋ ㄇㄧㄢˋ",meaning:"後ろ"},
+  {cat:"場所・建物",kanji:"近",zhuyin:"ㄐㄧㄣˋ",word:"附近",wz:"ㄈㄨˋ ㄐㄧㄣˋ",meaning:"付近"},
+  {cat:"場所・建物",kanji:"遠",zhuyin:"ㄩㄢˇ",word:"遙遠",wz:"ㄧㄠˊ ㄩㄢˇ",meaning:"遥か遠い"},
+  {cat:"場所・建物",kanji:"園",zhuyin:"ㄩㄢˊ",word:"公園",wz:"ㄍㄨㄥ ㄩㄢˊ",meaning:"公園"},
+  {cat:"場所・建物",kanji:"場",zhuyin:"ㄔㄤˇ",word:"操場",wz:"ㄘㄠ ㄔㄤˇ",meaning:"グラウンド"},
+  {cat:"場所・建物",kanji:"室",zhuyin:"ㄕˋ",word:"教室",wz:"ㄐㄧㄠˋ ㄕˋ",meaning:"教室"},
+  {cat:"場所・建物",kanji:"店",zhuyin:"ㄉㄧㄢˋ",word:"商店",wz:"ㄕㄤ ㄉㄧㄢˋ",meaning:"商店"},
+  {cat:"場所・建物",kanji:"市",zhuyin:"ㄕˋ",word:"市場",wz:"ㄕˋ ㄔㄤˇ",meaning:"市場"},
+  {cat:"場所・建物",kanji:"路",zhuyin:"ㄌㄨˋ",word:"馬路",wz:"ㄇㄚˇ ㄌㄨˋ",meaning:"道路"},
+  {cat:"場所・建物",kanji:"橋",zhuyin:"ㄑㄧㄠˊ",word:"天橋",wz:"ㄊㄧㄢ ㄑㄧㄠˊ",meaning:"歩道橋"},
+  {cat:"場所・建物",kanji:"村",zhuyin:"ㄘㄨㄣ",word:"農村",wz:"ㄋㄨㄥˊ ㄘㄨㄣ",meaning:"農村"},
+  {cat:"場所・建物",kanji:"國",zhuyin:"ㄍㄨㄛˊ",word:"國家",wz:"ㄍㄨㄛˊ ㄐㄧㄚ",meaning:"国家"},
+  // 食べ物
+  {cat:"食べ物・感覚",kanji:"米",zhuyin:"ㄇㄧˇ",word:"稻米",wz:"ㄉㄠˋ ㄇㄧˇ",meaning:"米"},
+  {cat:"食べ物・感覚",kanji:"飯",zhuyin:"ㄈㄢˋ",word:"吃飯",wz:"ㄔ ㄈㄢˋ",meaning:"ご飯を食べる"},
+  {cat:"食べ物・感覚",kanji:"菜",zhuyin:"ㄘㄞˋ",word:"青菜",wz:"ㄑㄧㄥ ㄘㄞˋ",meaning:"野菜"},
+  {cat:"食べ物・感覚",kanji:"肉",zhuyin:"ㄖㄡˋ",word:"肌肉",wz:"ㄐㄧ ㄖㄡˋ",meaning:"筋肉"},
+  {cat:"食べ物・感覚",kanji:"豆",zhuyin:"ㄉㄡˋ",word:"紅豆",wz:"ㄏㄨㄥˊ ㄉㄡˋ",meaning:"小豆"},
+  {cat:"食べ物・感覚",kanji:"瓜",zhuyin:"ㄍㄨㄚ",word:"西瓜",wz:"ㄒㄧ ㄍㄨㄚ",meaning:"スイカ"},
+  {cat:"食べ物・感覚",kanji:"果",zhuyin:"ㄍㄨㄛˇ",word:"果汁",wz:"ㄍㄨㄛˇ ㄓ",meaning:"果汁"},
+  {cat:"食べ物・感覚",kanji:"糖",zhuyin:"ㄊㄤˊ",word:"糖果",wz:"ㄊㄤˊ ㄍㄨㄛˇ",meaning:"キャンディ"},
+  {cat:"食べ物・感覚",kanji:"苦",zhuyin:"ㄎㄨˇ",word:"辛苦",wz:"ㄒㄧㄣ ㄎㄨˇ",meaning:"苦労"},
+  {cat:"食べ物・感覚",kanji:"甜",zhuyin:"ㄊㄧㄢˊ",word:"甜蜜",wz:"ㄊㄧㄢˊ ㄇㄧˋ",meaning:"甘い"},
+  {cat:"食べ物・感覚",kanji:"酸",zhuyin:"ㄙㄨㄢ",word:"酸奶",wz:"ㄙㄨㄢ ㄋㄞˇ",meaning:"ヨーグルト"},
+  {cat:"食べ物・感覚",kanji:"辣",zhuyin:"ㄌㄚˋ",word:"辣椒",wz:"ㄌㄚˋ ㄐㄧㄠ",meaning:"唐辛子"},
+  {cat:"食べ物・感覚",kanji:"皮",zhuyin:"ㄆㄧˊ",word:"皮膚",wz:"ㄆㄧˊ ㄈㄨ",meaning:"皮膚"},
+  {cat:"食べ物・感覚",kanji:"毛",zhuyin:"ㄇㄠˊ",word:"毛衣",wz:"ㄇㄠˊ ㄧ",meaning:"セーター"},
+  // 代名詞
+  {cat:"代名詞・助詞",kanji:"的",zhuyin:"ㄉㄜ˙",word:"我的",wz:"ㄨㄛˇ ㄉㄜ˙",meaning:"私の"},
+  {cat:"代名詞・助詞",kanji:"了",zhuyin:"ㄌㄜ˙",word:"好了",wz:"ㄏㄠˇ ㄌㄜ˙",meaning:"よくなった"},
+  {cat:"代名詞・助詞",kanji:"和",zhuyin:"ㄏㄢˋ",word:"我和你",wz:"ㄨㄛˇ ㄏㄢˋ ㄋㄧˇ",meaning:"私とあなた"},
+  {cat:"代名詞・助詞",kanji:"也",zhuyin:"ㄧㄝˇ",word:"也是",wz:"ㄧㄝˇ ㄕˋ",meaning:"〜でもある"},
+  {cat:"代名詞・助詞",kanji:"不",zhuyin:"ㄅㄨˋ",word:"不是",wz:"ㄅㄨˊ ㄕˋ",meaning:"〜ではない"},
+  {cat:"代名詞・助詞",kanji:"很",zhuyin:"ㄏㄣˇ",word:"很好",wz:"ㄏㄣˇ ㄏㄠˇ",meaning:"とても良い"},
+  {cat:"代名詞・助詞",kanji:"最",zhuyin:"ㄗㄨㄟˋ",word:"最高",wz:"ㄗㄨㄟˋ ㄍㄠ",meaning:"最高"},
+  {cat:"代名詞・助詞",kanji:"真",zhuyin:"ㄓㄣ",word:"真的",wz:"ㄓㄣ ㄉㄜ˙",meaning:"本当の"},
+  {cat:"代名詞・助詞",kanji:"才",zhuyin:"ㄘㄞˊ",word:"才華",wz:"ㄘㄞˊ ㄏㄨㄚˊ",meaning:"才能"},
+  {cat:"代名詞・助詞",kanji:"這",zhuyin:"ㄓㄜˋ",word:"這裡",wz:"ㄓㄜˋ ㄌㄧˇ",meaning:"ここ"},
+  {cat:"代名詞・助詞",kanji:"那",zhuyin:"ㄋㄚˋ",word:"那裡",wz:"ㄋㄚˋ ㄌㄧˇ",meaning:"あそこ"},
+  {cat:"代名詞・助詞",kanji:"哪",zhuyin:"ㄋㄚˇ",word:"哪裡",wz:"ㄋㄚˇ ㄌㄧˇ",meaning:"どこ"},
+  {cat:"代名詞・助詞",kanji:"誰",zhuyin:"ㄕㄟˊ",word:"誰的",wz:"ㄕㄟˊ ㄉㄜ˙",meaning:"誰の"},
+  {cat:"代名詞・助詞",kanji:"什",zhuyin:"ㄕㄣˊ",word:"什麼",wz:"ㄕㄣˊ ㄇㄜ˙",meaning:"何"},
+  {cat:"代名詞・助詞",kanji:"麼",zhuyin:"ㄇㄜ˙",word:"多麼",wz:"ㄉㄨㄛ ㄇㄜ˙",meaning:"なんと"},
+  {cat:"代名詞・助詞",kanji:"名",zhuyin:"ㄇㄧㄥˊ",word:"名字",wz:"ㄇㄧㄥˊ ㄗˋ",meaning:"名前"},
+  {cat:"代名詞・助詞",kanji:"事",zhuyin:"ㄕˋ",word:"事情",wz:"ㄕˋ ㄑㄧㄥˊ",meaning:"出来事"},
+  {cat:"代名詞・助詞",kanji:"法",zhuyin:"ㄈㄚˇ",word:"方法",wz:"ㄈㄤ ㄈㄚˇ",meaning:"方法"},
+  // 季節
+  {cat:"季節・天候",kanji:"春",zhuyin:"ㄔㄨㄣ",word:"春天",wz:"ㄔㄨㄣ ㄊㄧㄢ",meaning:"春"},
+  {cat:"季節・天候",kanji:"夏",zhuyin:"ㄒㄧㄚˋ",word:"夏天",wz:"ㄒㄧㄚˋ ㄊㄧㄢ",meaning:"夏"},
+  {cat:"季節・天候",kanji:"秋",zhuyin:"ㄑㄧㄡ",word:"秋天",wz:"ㄑㄧㄡ ㄊㄧㄢ",meaning:"秋"},
+  {cat:"季節・天候",kanji:"冬",zhuyin:"ㄉㄨㄥ",word:"冬天",wz:"ㄉㄨㄥ ㄊㄧㄢ",meaning:"冬"},
+  {cat:"季節・天候",kanji:"光",zhuyin:"ㄍㄨㄤ",word:"陽光",wz:"ㄧㄤˊ ㄍㄨㄤ",meaning:"太陽の光"},
+  {cat:"季節・天候",kanji:"亮",zhuyin:"ㄌㄧㄤˋ",word:"明亮",wz:"ㄇㄧㄥˊ ㄌㄧㄤˋ",meaning:"明るい"},
+  {cat:"季節・天候",kanji:"暗",zhuyin:"ㄢˋ",word:"黑暗",wz:"ㄏㄟ ㄢˋ",meaning:"暗闇"},
+  {cat:"季節・天候",kanji:"陰",zhuyin:"ㄧㄣ",word:"陰天",wz:"ㄧㄣ ㄊㄧㄢ",meaning:"曇り空"},
+  {cat:"季節・天候",kanji:"雪",zhuyin:"ㄒㄩㄝˇ",word:"下雪",wz:"ㄒㄧㄚˋ ㄒㄩㄝˇ",meaning:"雪が降る"},
+  {cat:"季節・天候",kanji:"雷",zhuyin:"ㄌㄟˊ",word:"打雷",wz:"ㄉㄚˇ ㄌㄟˊ",meaning:"雷が鳴る"},
+  {cat:"季節・天候",kanji:"海",zhuyin:"ㄏㄞˇ",word:"海邊",wz:"ㄏㄞˇ ㄅㄧㄢ",meaning:"海辺"},
+  {cat:"季節・天候",kanji:"浪",zhuyin:"ㄌㄤˋ",word:"海浪",wz:"ㄏㄞˇ ㄌㄤˋ",meaning:"波"},
+  {cat:"季節・天候",kanji:"沙",zhuyin:"ㄕㄚ",word:"沙子",wz:"ㄕㄚ ㄗ˙",meaning:"砂"},
+  // 社会
+  {cat:"社会・行動",kanji:"做",zhuyin:"ㄗㄨㄛˋ",word:"做事",wz:"ㄗㄨㄛˋ ㄕˋ",meaning:"仕事をする"},
+  {cat:"社会・行動",kanji:"工",zhuyin:"ㄍㄨㄥ",word:"工作",wz:"ㄍㄨㄥ ㄗㄨㄛˋ",meaning:"仕事"},
+  {cat:"社会・行動",kanji:"作",zhuyin:"ㄗㄨㄛˋ",word:"作業",wz:"ㄗㄨㄛˋ ㄧㄝˋ",meaning:"宿題"},
+  {cat:"社会・行動",kanji:"動",zhuyin:"ㄉㄨㄥˋ",word:"運動",wz:"ㄩㄣˋ ㄉㄨㄥˋ",meaning:"運動"},
+  {cat:"社会・行動",kanji:"活",zhuyin:"ㄏㄨㄛˊ",word:"活動",wz:"ㄏㄨㄛˊ ㄉㄨㄥˋ",meaning:"活動"},
+  {cat:"社会・行動",kanji:"種",zhuyin:"ㄓㄨㄥˋ",word:"種花",wz:"ㄓㄨㄥˋ ㄏㄨㄚ",meaning:"花を植える"},
+  {cat:"社会・行動",kanji:"樹",zhuyin:"ㄕㄨˋ",word:"大樹",wz:"ㄉㄚˋ ㄕㄨˋ",meaning:"大きな木"},
+  {cat:"社会・行動",kanji:"漂",zhuyin:"ㄆㄧㄠˋ",word:"漂亮",wz:"ㄆㄧㄠˋ ㄌㄧㄤˋ",meaning:"きれいな"},
+  {cat:"社会・行動",kanji:"洗",zhuyin:"ㄒㄧˇ",word:"洗手",wz:"ㄒㄧˇ ㄕㄡˇ",meaning:"手を洗う"},
+  {cat:"社会・行動",kanji:"乾",zhuyin:"ㄍㄢ",word:"乾淨",wz:"ㄍㄢ ㄐㄧㄥˋ",meaning:"清潔な"},
+  {cat:"社会・行動",kanji:"淨",zhuyin:"ㄐㄧㄥˋ",word:"乾淨",wz:"ㄍㄢ ㄐㄧㄥˋ",meaning:"清潔な"},
+  {cat:"社会・行動",kanji:"放",zhuyin:"ㄈㄤˋ",word:"放學",wz:"ㄈㄤˋ ㄒㄩㄝˊ",meaning:"下校する"},
+  {cat:"社会・行動",kanji:"收",zhuyin:"ㄕㄡ",word:"收拾",wz:"ㄕㄡ ㄕˊ",meaning:"片付ける"},
+  {cat:"社会・行動",kanji:"送",zhuyin:"ㄙㄨㄥˋ",word:"送禮",wz:"ㄙㄨㄥˋ ㄌㄧˇ",meaning:"プレゼントを贈る"},
+  {cat:"社会・行動",kanji:"給",zhuyin:"ㄍㄟˇ",word:"交給",wz:"ㄐㄧㄠ ㄍㄟˇ",meaning:"渡す"},
+  {cat:"社会・行動",kanji:"借",zhuyin:"ㄐㄧㄝˋ",word:"借書",wz:"ㄐㄧㄝˋ ㄕㄨ",meaning:"本を借りる"},
+  {cat:"社会・行動",kanji:"還",zhuyin:"ㄏㄨㄢˊ",word:"還書",wz:"ㄏㄨㄢˊ ㄕㄨ",meaning:"本を返す"},
+  {cat:"社会・行動",kanji:"買",zhuyin:"ㄇㄞˇ",word:"買東西",wz:"ㄇㄞˇ ㄉㄨㄥ ㄒㄧ",meaning:"買い物"},
+  {cat:"社会・行動",kanji:"賣",zhuyin:"ㄇㄞˋ",word:"賣完了",wz:"ㄇㄞˋ ㄨㄢˊ ㄌㄜ˙",meaning:"売り切れた"},
+  // 感情
+  {cat:"感情・思考",kanji:"思",zhuyin:"ㄙ",word:"思想",wz:"ㄙ ㄒㄧㄤˇ",meaning:"思想"},
+  {cat:"感情・思考",kanji:"想",zhuyin:"ㄒㄧㄤˇ",word:"想要",wz:"ㄒㄧㄤˇ ㄧㄠˋ",meaning:"〜が欲しい"},
+  {cat:"感情・思考",kanji:"愛",zhuyin:"ㄞˋ",word:"愛人",wz:"ㄞˋ ㄖㄣˊ",meaning:"愛する人"},
+  {cat:"感情・思考",kanji:"怕",zhuyin:"ㄆㄚˋ",word:"害怕",wz:"ㄏㄞˋ ㄆㄚˋ",meaning:"怖がる"},
+  {cat:"感情・思考",kanji:"忙",zhuyin:"ㄇㄤˊ",word:"幫忙",wz:"ㄅㄤ ㄇㄤˊ",meaning:"手伝う"},
+  {cat:"感情・思考",kanji:"幫",zhuyin:"ㄅㄤ",word:"幫助",wz:"ㄅㄤ ㄓㄨˋ",meaning:"助ける"},
+  {cat:"感情・思考",kanji:"助",zhuyin:"ㄓㄨˋ",word:"助手",wz:"ㄓㄨˋ ㄕㄡˇ",meaning:"助手"},
+  {cat:"感情・思考",kanji:"問",zhuyin:"ㄨㄣˋ",word:"問題",wz:"ㄨㄣˋ ㄊㄧˊ",meaning:"問題"},
+  {cat:"感情・思考",kanji:"答",zhuyin:"ㄉㄚˊ",word:"回答",wz:"ㄏㄨㄟˊ ㄉㄚˊ",meaning:"回答"},
+  {cat:"感情・思考",kanji:"知",zhuyin:"ㄓ",word:"知道",wz:"ㄓ ㄉㄠˋ",meaning:"知っている"},
+  {cat:"感情・思考",kanji:"道",zhuyin:"ㄉㄠˋ",word:"道理",wz:"ㄉㄠˋ ㄌㄧˇ",meaning:"道理"},
+  {cat:"感情・思考",kanji:"覺",zhuyin:"ㄐㄩㄝˊ",word:"覺得",wz:"ㄐㄩㄝˊ ㄉㄜ˙",meaning:"〜と思う"},
+  {cat:"感情・思考",kanji:"得",zhuyin:"ㄉㄜ˙",word:"跑得快",wz:"ㄆㄠˇ ㄉㄜ˙ ㄎㄨㄞˋ",meaning:"走るのが速い"},
+  {cat:"感情・思考",kanji:"能",zhuyin:"ㄋㄥˊ",word:"能力",wz:"ㄋㄥˊ ㄌㄧˋ",meaning:"能力"},
+  {cat:"感情・思考",kanji:"會",zhuyin:"ㄏㄨㄟˋ",word:"開會",wz:"ㄎㄞ ㄏㄨㄟˋ",meaning:"会議をする"},
+];
+
+const CATS = [
+  "数字・方向","自然・時間","身体・家族","動物・色","動作・生活",
+  "学校・物","形容詞","場所・建物","食べ物・感覚","代名詞・助詞",
+  "季節・天候","社会・行動","感情・思考"
+];
+
+// ─── State ──────────────────────────────────────────────────
+let deck = [], idx = 0, okCount = 0, ngCount = 0;
+let wrongCards = [], isFlipped = false, shuffleOn = false;
+
+// ─── Build deck ─────────────────────────────────────────────
+function buildDeck(val) {
+  deck = val === 'all' ? [...ALL_DATA]
+       : ALL_DATA.filter(d => d.cat === CATS[+val]);
+  if (shuffleOn) shuffle(deck);
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+// ─── Start / Show card ──────────────────────────────────────
+function start() {
+  idx = okCount = ngCount = 0;
+  wrongCards = [];
+  document.getElementById('doneOverlay').classList.remove('visible');
+  document.getElementById('reviewHeaderBtn').style.display = 'none';
+  showCard();
+}
+
+function showCard() {
+  if (idx >= deck.length) { showDone(); return; }
+  const d = deck[idx];
+  document.getElementById('frontCat').textContent = d.cat;
+  document.getElementById('frontKanji').textContent = d.kanji;
+  document.getElementById('backCat').textContent = d.cat;
+  document.getElementById('backKanji').textContent = d.kanji;
+  document.getElementById('backZhuyin').textContent = d.zhuyin;
+  document.getElementById('wordHanzi').textContent = d.word;
+  document.getElementById('wordZhuyin').textContent = d.wz;
+  document.getElementById('wordMeaning').textContent = d.meaning;
+  document.getElementById('cardNum').textContent = `${idx + 1} / ${deck.length}`;
+
+  // Reset card state
+  isFlipped = false;
+  const card = document.getElementById('card');
+  card.className = 'card';
+  document.getElementById('flipBtn').style.display = 'block';
+  document.getElementById('answerRow').classList.remove('visible');
+  updateProgress();
+}
+
+function flipCard() {
+  if (isFlipped) return;
+  isFlipped = true;
+  document.getElementById('card').classList.add('flipped');
+  document.getElementById('flipBtn').style.display = 'none';
+  document.getElementById('answerRow').classList.add('visible');
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+
+// ─── Answer ─────────────────────────────────────────────────
+function answer(ok) {
+  if (!isFlipped) return;
+  if (ok) { okCount++; } else { ngCount++; wrongCards.push(deck[idx]); }
+  if (navigator.vibrate) navigator.vibrate(ok ? [10, 30, 10] : [30]);
+
+  const card = document.getElementById('card');
+  card.classList.add(ok ? 'swipe-right' : 'swipe-left');
+
+  setTimeout(() => {
+    idx++;
+    updateProgress();
+    showCard();
+  }, 280);
+}
+
+// ─── Progress ───────────────────────────────────────────────
+function updateProgress() {
+  const total = deck.length;
+  const done = Math.min(idx, total);
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+  document.getElementById('badgeOk').textContent = `✓ ${okCount}`;
+  document.getElementById('badgeNg').textContent = `✗ ${ngCount}`;
+  document.getElementById('wrongCount2').textContent = wrongCards.length;
+  if (wrongCards.length > 0) document.getElementById('reviewHeaderBtn').style.display = 'block';
+}
+
+// ─── Done screen ────────────────────────────────────────────
+function showDone() {
+  document.getElementById('flipBtn').style.display = 'none';
+  document.getElementById('answerRow').classList.remove('visible');
+  const total = okCount + ngCount;
+  const pct = total > 0 ? Math.round(okCount / total * 100) : 0;
+  document.getElementById('doneOk').textContent = okCount;
+  document.getElementById('doneNg').textContent = ngCount;
+  document.getElementById('donePct').textContent = pct + '%';
+
+  const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🎉' : pct >= 60 ? '😊' : '💪';
+  const title  = pct === 100 ? '完璧！' : pct >= 80 ? 'よくできました！' : pct >= 60 ? 'もう少し！' : '続けよう！';
+  document.getElementById('doneEmoji').textContent = emoji;
+  document.getElementById('doneTitle').textContent = title;
+
+  const reviewBtn = document.getElementById('doneReviewBtn');
+  reviewBtn.classList.toggle('visible', wrongCards.length > 0);
+
+  document.getElementById('doneOverlay').classList.add('visible');
+}
+
+// ─── Controls ───────────────────────────────────────────────
+function restart() {
+  buildDeck(document.getElementById('catSelect').value);
+  start();
+}
+
+function reviewWrong() {
+  if (!wrongCards.length) return;
+  deck = [...wrongCards];
+  if (shuffleOn) shuffle(deck);
+  document.getElementById('doneOverlay').classList.remove('visible');
+  idx = okCount = ngCount = 0;
+  wrongCards = [];
+  start();
+}
+
+function changeCategory() {
+  buildDeck(document.getElementById('catSelect').value);
+  start();
+}
+
+function toggleShuffle() {
+  shuffleOn = !shuffleOn;
+  const btn = document.getElementById('shuffleBtn');
+  btn.classList.toggle('on', shuffleOn);
+  btn.textContent = shuffleOn ? '🔀 ON' : '🔀 シャッフル';
+}
+
+// ─── Swipe gesture on card ──────────────────────────────────
+(function() {
+  const container = document.getElementById('cardContainer');
+  let sx = 0, sy = 0;
+
+  container.addEventListener('touchstart', e => {
+    sx = e.changedTouches[0].clientX;
+    sy = e.changedTouches[0].clientY;
+  }, { passive: true });
+
+  container.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    // horizontal swipe only
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 55) {
+      if (!isFlipped) { flipCard(); return; }
+      answer(dx > 0); // right = ok, left = ng
+    }
+  }, { passive: true });
+})();
+
+// ─── PWA install prompt ─────────────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBar').classList.add('visible');
+});
+
+document.getElementById('installBtn').addEventListener('click', () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('installBar').classList.remove('visible');
+  });
+});
+
+// ─── Service Worker ─────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+
+// ─── Init ───────────────────────────────────────────────────
+buildDeck('all');
+start();
+</script>
+</body>
+</html>
